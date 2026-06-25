@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>GCSE Higher Maths — Multi-Topic Quiz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, #134e5e 0%, #71b97c 100%);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  body { padding: 12px; }
+  .container {
+    background: white;
+    border-radius: 18px;
+    padding: 18px;
+    max-width: 700px;
+    margin: 0 auto;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  }
+  @media (min-width: 600px) { .container { padding: 28px; } }
+  h1 {
+    color: #333;
+    margin-bottom: 4px;
+    text-align: center;
+    font-size: clamp(20px, 5vw, 26px);
+    line-height: 1.2;
+  }
+  .subtitle {
+    text-align: center;
+    color: #666;
+    margin-bottom: 14px;
+    font-size: clamp(11px, 3vw, 13px);
+  }
+  .exam-info {
+    text-align: center;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 14px;
+    font-size: clamp(12px, 3vw, 13px);
+    font-weight: 600;
+    border-left: 4px solid #4CAF50;
+  }
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+    justify-content: center;
+  }
+  .tab {
+    padding: 10px 12px;
+    background: #f0f0f0;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: clamp(11px, 3vw, 13px);
+    font-weight: 600;
+    transition: all 0.2s;
+    color: #555;
+    flex: 1 1 auto;
+    min-width: 120px;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .tab:active { transform: scale(0.97); }
+  .tab.active {
+    background: linear-gradient(135deg, #134e5e, #71b97c);
+    color: white;
+    box-shadow: 0 4px 12px rgba(19,78,94,0.4);
+  }
+  .tab .emoji { font-size: 16px; }
+  .tab .badge {
+    display: inline-block;
+    background: rgba(0,0,0,0.15);
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 10px;
+    margin-top: 2px;
+  }
+  .tab.active .badge { background: rgba(255,255,255,0.25); }
+  .progress-container {
+    background: #eee;
+    border-radius: 10px;
+    height: 24px;
+    margin-bottom: 12px;
+    overflow: hidden;
+    position: relative;
+  }
+  .progress-bar {
+    background: linear-gradient(90deg, #134e5e, #71b97c);
+    height: 100%;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+  .progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-weight: bold;
+    color: #333;
+    font-size: 12px;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 10px;
+    background: #f7f9fc;
+    border-radius: 10px;
+  }
+  .stat { text-align: center; }
+  .stat-value {
+    font-size: clamp(18px, 5vw, 22px);
+    font-weight: bold;
+    color: #134e5e;
+  }
+  .stat-label {
+    font-size: clamp(10px, 2.5vw, 11px);
+    color: #666;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .topic-tag {
+    display: inline-block;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 6px 14px;
+    border-radius: 15px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    font-weight: 600;
+  }
+  .question {
+    font-size: clamp(15px, 4vw, 17px);
+    margin-bottom: 16px;
+    color: #333;
+    line-height: 1.5;
+    font-weight: 500;
+    word-wrap: break-word;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    padding: 14px 16px;
+    background: #f5f5f5;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: clamp(14px, 3.5vw, 15px);
+    text-align: left;
+    transition: all 0.15s;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    line-height: 1.4;
+    word-wrap: break-word;
+  }
+  .option:active:not(:disabled) {
+    background: #e8f5e9;
+    border-color: #134e5e;
+    transform: scale(0.98);
+  }
+  .option:disabled { cursor: default; }
+  .option.correct {
+    background: #c8e6c9;
+    border-color: #4CAF50;
+    color: #1b5e20;
+    font-weight: 600;
+  }
+  .option.wrong {
+    background: #ffcdd2;
+    border-color: #f44336;
+    color: #b71c1c;
+  }
+  .feedback {
+    margin-top: 16px;
+    padding: 14px;
+    border-radius: 12px;
+    display: none;
+    font-size: clamp(13px, 3.5vw, 14px);
+    line-height: 1.5;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #c8e6c9; color: #1b5e20; }
+  .feedback.wrong {
+    background: #fff3e0;
+    color: #bf360c;
+    border-left: 4px solid #ff9800;
+  }
+  .next-btn {
+    margin-top: 14px;
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #134e5e, #71b97c);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    display: none;
+    font-weight: 600;
+    width: 100%;
+    min-height: 50px;
+  }
+  .next-btn:active { transform: scale(0.98); }
+  .next-btn.show { display: block; }
+  .complete { text-align: center; padding: 20px 10px; }
+  .complete h2 { color: #4CAF50; margin-bottom: 15px; font-size: clamp(20px, 5vw, 24px); }
+  .restart-btn {
+    padding: 14px 24px;
+    background: linear-gradient(135deg, #134e5e, #71b97c);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 15px;
+    width: 100%;
+    min-height: 50px;
+    font-weight: 600;
+  }
+  .restart-btn:active { transform: scale(0.98); }
+  sup, sub { font-size: 0.75em; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📐 GCSE Higher Maths Quiz</h1>
+  <p class="subtitle">Wrong answers come back • Switch topics anytime</p>
+  <div class="exam-info">📝 Topics: Inequalities • Quadratics • Percentages • Measures & Value</div>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div id="quiz-area">
+    <div class="progress-container">
+      <div class="progress-bar" id="progress-bar"></div>
+      <div class="progress-text" id="progress-text">0 / 20</div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value" id="remaining">20</div>
+        <div class="stat-label">Remaining</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="first-try">0</div>
+        <div class="stat-label">First Try ✓</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value" id="attempts">0</div>
+        <div class="stat-label">Attempts</div>
+      </div>
+    </div>
+
+    <div class="topic-tag" id="topic-tag"></div>
+    <div class="question" id="question"></div>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+    <button class="next-btn" id="next-btn">Next Question →</button>
+  </div>
+
+  <div id="complete-area" class="complete" style="display:none;">
+    <h2>🎉 Topic Complete!</h2>
+    <div id="complete-stats" style="margin:20px 0; font-size:15px;"></div>
+    <button class="restart-btn" onclick="restartCurrentTopic()">Restart This Topic</button>
+  </div>
+</div>
+
+<script>
+const topics = {
+  "INEQ": {
+    name: "Inequalities",
+    emoji: "≶",
+    questions: [
+      {q:"Which symbol means 'greater than or equal to'?",options:[">","<","≥","≤"],correct:2,explanation:"≥ means 'greater than or equal to'. > means strictly greater than (not equal)."},
+      {q:"Solve: x + 5 > 9",options:["x > 4","x > 14","x < 4","x > -4"],correct:0,explanation:"Subtract 5 from both sides: x > 4."},
+      {q:"Solve: 3x < 12",options:["x < 4","x < 36","x > 4","x < 1/4"],correct:0,explanation:"Divide both sides by 3: x < 4."},
+      {q:"Solve: -2x > 10",options:["x > -5","x < -5","x > 5","x < 5"],correct:1,explanation:"Divide by -2. IMPORTANT: when dividing by a negative, flip the inequality sign! x < -5."},
+      {q:"On a number line, what does an open (hollow) circle represent?",options:["The value is included","The value is NOT included","The value is zero","The value is negative"],correct:1,explanation:"An open/hollow circle means the boundary value is NOT included (strict inequality: < or >)."},
+      {q:"On a number line, what does a filled (solid) circle represent?",options:["The value is included","The value is NOT included","The value is undefined","The value is positive"],correct:0,explanation:"A filled circle means the boundary value IS included (≤ or ≥)."},
+      {q:"List the integer values satisfying: 2 < x ≤ 5",options:["2, 3, 4, 5","3, 4, 5","2, 3, 4","3, 4"],correct:1,explanation:"x must be greater than 2 (not 2) AND less than or equal to 5. Integers: 3, 4, 5."},
+      {q:"Solve: 4x - 3 ≥ 9",options:["x ≥ 3","x ≥ 12","x ≥ 6","x ≥ 1.5"],correct:0,explanation:"Add 3: 4x ≥ 12. Divide by 4: x ≥ 3."},
+      {q:"Solve: x/2 ≥ 4",options:["x ≥ 2","x ≥ 8","x ≥ 6","x ≥ 4"],correct:1,explanation:"Multiply both sides by 2: x ≥ 8."},
+      {q:"For the graph y > 2x + 1, what type of line is drawn for y = 2x + 1?",options:["Solid line","Dashed line","Dotted line","No line"],correct:1,explanation:"Strict inequalities (>, <) use a dashed line — the boundary is NOT included."},
+      {q:"For the graph y ≤ x - 3, what type of line is drawn for y = x - 3?",options:["Solid line","Dashed line","Dotted line","No line"],correct:0,explanation:"Inequalities with ≤ or ≥ use a solid line — the boundary IS included."},
+      {q:"When graphing y > x, which region is shaded?",options:["Below the line","Above the line","The line itself","To the right only"],correct:1,explanation:"y > x means the region ABOVE the line y = x (where y-values are greater than x-values)."},
+      {q:"Solve: 5 - x > 2",options:["x > 3","x < 3","x > -3","x < -3"],correct:1,explanation:"Subtract 5: -x > -3. Multiply by -1 (flip sign!): x < 3."},
+      {q:"Solve: 2(x + 1) < 10",options:["x < 4","x < 5","x < 9","x < 6"],correct:0,explanation:"Divide by 2: x + 1 < 5. Subtract 1: x < 4."},
+      {q:"Which region satisfies BOTH y > x AND y < 4?",options:["Between the line y = x and the line y = 4 (above y=x, below y=4)","Below y = x","Above y = 4","Nowhere"],correct:0,explanation:"y > x is above the diagonal; y < 4 is below the horizontal. The overlap is the region between them."},
+      {q:"List the integers satisfying: -3 ≤ x < 2",options:["-3, -2, -1, 0, 1","-2, -1, 0, 1","-3, -2, -1, 0, 1, 2","-3, -2, -1"],correct:0,explanation:"x ≥ -3 (includes -3) AND x < 2 (not 2). Integers: -3, -2, -1, 0, 1."},
+      {q:"Solve: -3x + 6 ≤ 15",options:["x ≤ -3","x ≥ -3","x ≤ 3","x ≥ 3"],correct:1,explanation:"Subtract 6: -3x ≤ 9. Divide by -3 (flip!): x ≥ -3."},
+      {q:"How do you represent x > 3 on a number line?",options:["Filled circle at 3, arrow right","Open circle at 3, arrow right","Filled circle at 3, arrow left","Open circle at 3, arrow left"],correct:1,explanation:"Open circle at 3 (not included) with arrow pointing right (greater than)."},
+      {q:"When graphing a system of inequalities, the solution is:",options:["Any shaded region","The region where ALL shaded areas overlap","The unshaded region","The boundary lines only"],correct:1,explanation:"The solution to a system of inequalities is the region satisfying ALL inequalities — where shadings overlap."},
+      {q:"Solve: (x + 2)/3 > 1",options:["x > 1","x > 3","x > -1","x > 5"],correct:0,explanation:"Multiply by 3: x + 2 > 3. Subtract 2: x > 1."}
+    ]
+  },
+  "QUAD": {
+    name: "Quadratic Functions",
+    emoji: "∪",
+    questions: [
+      {q:"What is the general form of a quadratic function?",options:["y = mx + c","y = ax² + bx + c","y = ax³ + bx","y = a/x"],correct:1,explanation:"A quadratic has the form y = ax² + bx + c, where a ≠ 0. The highest power is 2."},
+      {q:"What shape is the graph of y = x²?",options:["Straight line","U-shaped parabola (opening upwards)","S-shaped curve","V-shape"],correct:1,explanation:"y = x² gives a U-shaped parabola opening upwards, with vertex at (0,0)."},
+      {q:"What is the completed square form of x² + 6x + 10?",options:["(x + 3)² + 1","(x + 6)² + 10","(x + 3)² - 1","(x - 3)² + 1"],correct:0,explanation:"Half of 6 is 3, so (x + 3)² = x² + 6x + 9. Add 1 to get 10: (x + 3)² + 1."},
+      {q:"What is the turning point of y = (x + 3)² + 1?",options:["(3, 1)","(-3, 1)","(-3, -1)","(3, -1"],correct:1,explanation:"For y = (x - a)² + b, the turning point is (a, b). Here a = -3, b = 1, so (-3, 1)."},
+      {q:"Is the turning point of y = (x - 2)² + 5 a minimum or maximum?",options:["Maximum","Minimum","Neither","Both"],correct:1,explanation:"Since the coefficient of (x - 2)² is positive, the parabola opens upwards — so the turning point is a MINIMUM."},
+      {q:"Solve x² - 5x + 6 = 0",options:["x = 2 or x = 3","x = -2 or x = -3","x = 1 or x = 6","x = -1 or x = -6"],correct:0,explanation:"Factor: (x - 2)(x - 3) = 0, so x = 2 or x = 3."},
+      {q:"Factorise: x² + 7x + 12",options:["(x + 3)(x + 4)","(x + 2)(x + 6)","(x - 3)(x - 4)","(x + 1)(x + 12)"],correct:0,explanation:"Need two numbers that multiply to 12 and add to 7: 3 and 4. So (x + 3)(x + 4)."},
+      {q:"What is the quadratic formula?",options:["x = -b ± √(b² - 4ac) / 2a","x = (-b ± √(b² - 4ac)) / 2a","x = b ± √(b² + 4ac) / 2a","x = -b / 2a"],correct:1,explanation:"For ax² + bx + c = 0: x = (-b ± √(b² - 4ac)) / 2a. Note the whole numerator is over 2a."},
+      {q:"What is the discriminant?",options:["b² + 4ac","b² - 4ac","4ac - b²","2a - b"],correct:1,explanation:"The discriminant is b² - 4ac. It tells us the nature of the roots."},
+      {q:"If b² - 4ac > 0, the quadratic has:",options:["No real roots","One repeated root","Two distinct real roots","Infinite roots"],correct:2,explanation:"Positive discriminant → two distinct real roots (the graph crosses the x-axis twice)."},
+      {q:"If b² - 4ac = 0, the quadratic has:",options:["No real roots","One repeated root","Two distinct roots","Complex roots only"],correct:1,explanation:"Zero discriminant → one repeated root (the graph just touches the x-axis)."},
+      {q:"If b² - 4ac < 0, the quadratic has:",options:["Two real roots","One repeated root","No real roots","Infinite roots"],correct:2,explanation:"Negative discriminant → no real roots (the graph doesn't cross the x-axis)."},
+      {q:"What is the minimum value of y = (x - 4)² + 7?",options:["4","7","-4","-7"],correct:1,explanation:"The minimum value is the y-coordinate of the turning point, which is 7 (when x = 4)."},
+      {q:"At what x-value does y = (x + 5)² - 3 reach its minimum?",options:["x = 5","x = -5","x = 3","x = -3"],correct:1,explanation:"Minimum occurs when (x + 5)² = 0, i.e. x = -5. The minimum value is -3."},
+      {q:"Complete the square for x² - 8x + 20",options:["(x - 4)² + 4","(x - 8)² + 20","(x - 4)² - 4","(x + 4)² + 4"],correct:0,explanation:"Half of -8 is -4. (x - 4)² = x² - 8x + 16. Add 4: (x - 4)² + 4."},
+      {q:"Solve the simultaneous equations: y = x² and y = 2x + 3",options:["x = 3, y = 9 and x = -1, y = 1","x = 1, y = 1 and x = 3, y = 9","x = -3, y = 9 and x = 1, y = 1","No solution"],correct:0,explanation:"Set equal: x² = 2x + 3 → x² - 2x - 3 = 0 → (x - 3)(x + 1) = 0. So x = 3 (y = 9) or x = -1 (y = 1)."},
+      {q:"How many times can a line intersect a parabola?",options:["Always 2","0, 1, or 2 times","Always 1","Always 0"],correct:1,explanation:"A line can miss (0), touch (1), or cross (2) a parabola — depending on the discriminant of the resulting quadratic."},
+      {q:"What is the turning point of y = x² - 6x + 11?",options:["(3, 2)","(-3, 2)","(3, -2)","(6, 11)"],correct:0,explanation:"Complete square: (x - 3)² - 9 + 11 = (x - 3)² + 2. Turning point (3, 2), which is a minimum."},
+      {q:"Solve x² = 49",options:["x = 7","x = -7","x = ±7","x = 2401"],correct:2,explanation:"x² = 49 → x = ±7. Always give both positive and negative square roots."},
+      {q:"Factorise: x² - 25",options:["(x - 5)²","(x + 5)(x - 5)","(x - 25)(x + 1)","(x - 5)(x + 25)"],correct:1,explanation:"Difference of two squares: a² - b² = (a + b)(a - b). So x² - 25 = (x + 5)(x - 5)."}
+    ]
+  },
+  "PCT": {
+    name: "Percentages & Proportional Change",
+    emoji: "%",
+    questions: [
+      {q:"What multiplier represents a 10% increase?",options:["0.10","1.10","0.90","10"],correct:1,explanation:"100% + 10% = 110% = 1.10. Multiply the original by 1.10 for a 10% increase."},
+      {q:"What multiplier represents a 15% decrease?",options:["1.15","0.85","0.15","1.85"],correct:1,explanation:"100% - 15% = 85% = 0.85. Multiply the original by 0.85 for a 15% decrease."},
+      {q:"Increase £200 by 20%",options:["£220","£240","£250","£40"],correct:1,explanation:"Multiplier = 1.20. £200 × 1.20 = £240."},
+      {q:"What multiplier represents a 5% increase applied repeatedly?",options:["0.05","1.05","5","0.95"],correct:1,explanation:"For a 5% increase, multiplier = 1.05. For repeated change, raise to the power of the number of periods."},
+      {q:"£500 is invested at 4% per year compound interest. After 3 years it is worth:",options:["£562.43","£560","£620","£512"],correct:0,explanation:"£500 × 1.04³ = £500 × 1.124864 = £562.43 (to 2 d.p.)."},
+      {q:"A car worth £12,000 depreciates by 15% per year. After 2 years it is worth:",options:["£8,670","£10,200","£9,000","£7,800"],correct:0,explanation:"£12,000 × 0.85² = £12,000 × 0.7225 = £8,670."},
+      {q:"After a 20% increase, a price is £180. What was the original price?",options:["£144","£150","£160","£216"],correct:1,explanation:"Original × 1.20 = 180. Original = 180 ÷ 1.20 = £150. (Reverse percentage — divide by the multiplier!)"},
+      {q:"£88 is 110% of an amount. What is the original amount?",options:["£80","£88","£96.80","£79.20"],correct:0,explanation:"Original × 1.10 = 88. Original = 88 ÷ 1.10 = £80."},
+      {q:"What is the difference between compound and simple interest?",options:["There is no difference","Compound interest earns interest on interest; simple interest is on the original only","Simple interest is always higher","Compound interest only applies to savings"],correct:1,explanation:"Compound interest: interest is added each period, so future interest is earned on the new total. Simple: only on original."},
+      {q:"A population of 1000 grows by 8% per year. After 5 years it is approximately:",options:["1400","1469","1040","1500"],correct:1,explanation:"1000 × 1.08⁵ = 1000 × 1.46933 ≈ 1469."},
+      {q:"What multiplier represents a 100% increase?",options:["1","2","100","0.5"],correct:1,explanation:"100% + 100% = 200% = 2. A 100% increase DOUBLES the value."},
+      {q:"Decrease £80 by 25%",options:["£55","£60","£20","£75"],correct:1,explanation:"Multiplier = 0.75. £80 × 0.75 = £60."},
+      {q:"A price increases from £40 to £50. What is the percentage increase?",options:["10%","20%","25%","50%"],correct:2,explanation:"Increase = £10. Percentage = (10/40) × 100 = 25%."},
+      {q:"A tree is 2m tall and grows 10% per year. After 3 years it is approximately:",options:["2.30 m","2.66 m","2.20 m","3.00 m"],correct:1,explanation:"2 × 1.10³ = 2 × 1.331 = 2.662 ≈ 2.66 m."},
+      {q:"A radioactive substance decays by 20% per hour. Starting with 500g, after 4 hours it is approximately:",options:["205g","100g","250g","400g"],correct:0,explanation:"500 × 0.80⁴ = 500 × 0.4096 = 204.8 ≈ 205 g."},
+      {q:"What multiplier represents a 2.5% increase?",options:["1.025","0.025","1.25","0.975"],correct:0,explanation:"100% + 2.5% = 102.5% = 1.025."},
+      {q:"In a sale, a coat costs £72 after a 20% reduction. What was the original price?",options:["£86.40","£90","£92","£57.60"],correct:1,explanation:"Original × 0.80 = 72. Original = 72 ÷ 0.80 = £90."},
+      {q:"A value increases by 10% then decreases by 10%. The overall change is:",options:["No change","1% decrease","1% increase","20% decrease"],correct:1,explanation:"1.10 × 0.90 = 0.99. Final value is 99% of original — a 1% decrease."},
+      {q:"Bacteria double in number every hour. Starting with 100, after 5 hours there are:",options:["500","1600","3200","10,000"],correct:2,explanation:"100 × 2⁵ = 100 × 32 = 3200."},
+      {q:"A house increases in value by 5% per year. After how many years will £200,000 become approximately £231,525?",options:["2 years","3 years","4 years","5 years"],correct:1,explanation:"200,000 × 1.05³ = 200,000 × 1.157625 = £231,525. So 3 years."}
+    ]
+  },
+  "MEAS": {
+    name: "Measures & Value",
+    emoji: "📏",
+    questions: [
+      {q:"What is the formula for density?",options:["Density = mass × volume","Density = mass ÷ volume","Density = volume ÷ mass","Density = mass + volume"],correct:1,explanation:"Density = mass ÷ volume (ρ = m/V). Units: kg/m³ or g/cm³."},
+      {q:"What is the formula for speed?",options:["Speed = distance × time","Speed = distance ÷ time","Speed = time ÷ distance","Speed = distance + time"],correct:1,explanation:"Speed = distance ÷ time (s = d/t). Units: m/s, km/h, mph."},
+      {q:"What is the formula for pressure?",options:["Pressure = force × area","Pressure = force ÷ area","Pressure = area ÷ force","Pressure = force + area"],correct:1,explanation:"Pressure = force ÷ area (P = F/A). Units: Pascals (Pa) or N/m²."},
+      {q:"Convert 72 km/h to m/s",options:["10 m/s","20 m/s","30 m/s","72 m/s"],correct:1,explanation:"72 × 1000 ÷ 3600 = 72 ÷ 3.6 = 20 m/s. To convert km/h → m/s, divide by 3.6."},
+      {q:"A block has mass 200g and volume 50 cm³. What is its density?",options:["0.25 g/cm³","4 g/cm³","250 g/cm³","10,000 g/cm³"],correct:1,explanation:"Density = 200 ÷ 50 = 4 g/cm³."},
+      {q:"Which is the better buy: 500ml for £1.50 or 2L for £5?",options:["500ml for £1.50","2L for £5","They cost the same per litre","Cannot tell"],correct:1,explanation:"500ml: £1.50/0.5L = £3/L. 2L: £5/2L = £2.50/L. The 2L option is cheaper per litre."},
+      {q:"If 5 apples cost £2, what is the cost of 8 apples? (Unitary method)",options:["£3.20","£2.50","£4","£1.60"],correct:0,explanation:"1 apple = £2 ÷ 5 = £0.40. 8 apples = 8 × £0.40 = £3.20."},
+      {q:"A force of 100 N acts on an area of 2 m². What is the pressure?",options:["200 Pa","50 Pa","102 Pa","0.02 Pa"],correct:1,explanation:"Pressure = 100 ÷ 2 = 50 Pa (or N/m²)."},
+      {q:"A car travels 150 km in 3 hours. What is its average speed?",options:["450 km/h","50 km/h","153 km/h","30 km/h"],correct:1,explanation:"Speed = 150 ÷ 3 = 50 km/h."},
+      {q:"What is a compound measure?",options:["A measure made of one quantity","A measure made by combining two or more other measures","A measure in cm","A measure of weight"],correct:1,explanation:"Compound measures combine quantities — e.g. speed (distance/time), density (mass/volume), pressure (force/area)."},
+      {q:"A substance has density 2.5 g/cm³ and volume 20 cm³. What is its mass?",options:["8 g","50 g","22.5 g","0.125 g"],correct:1,explanation:"Mass = density × volume = 2.5 × 20 = 50 g."},
+      {q:"A cyclist travels at 15 m/s for 40 seconds. What distance is covered?",options:["375 m","600 m","2.67 m","55 m"],correct:1,explanation:"Distance = speed × time = 15 × 40 = 600 m."},
+      {q:"Which is the better value: 12 eggs for £2.40 or 18 eggs for £3.24?",options:["12 eggs for £2.40","18 eggs for £3.24","Same value","Cannot tell"],correct:1,explanation:"12 eggs: £2.40/12 = £0.20 each. 18 eggs: £3.24/18 = £0.18 each. 18 eggs is cheaper per egg."},
+      {q:"Convert 15 m/s to km/h",options:["54 km/h","4.17 km/h","15 km/h","150 km/h"],correct:0,explanation:"15 × 3.6 = 54 km/h. To convert m/s → km/h, multiply by 3.6."},
+      {q:"If the area is halved but the force stays the same, what happens to pressure?",options:["Halved","Doubled","Stays the same","Quadrupled"],correct:1,explanation:"P = F/A. If A is halved, P doubles (inversely proportional)."},
+      {q:"7 books cost £31.50. How much do 4 books cost?",options:["£18","£16","£20","£14"],correct:0,explanation:"1 book = £31.50 ÷ 7 = £4.50. 4 books = 4 × £4.50 = £18."},
+      {q:"An irregular object has mass 60g. It's placed in a measuring cylinder and water rises from 50ml to 80ml. What is its density?",options:["0.5 g/ml","2 g/ml","3 g/ml","1.5 g/ml"],correct:1,explanation:"Volume = 80 - 50 = 30 ml (= 30 cm³). Density = 60 ÷ 30 = 2 g/cm³."},
+      {q:"A box exerts a pressure of 200 Pa on a base of area 0.5 m². What is the force (weight)?",options:["100 N","400 N","200.5 N","0.0025 N"],correct:0,explanation:"Force = pressure × area = 200 × 0.5 = 100 N."},
+      {q:"A car uses 8 litres of petrol for every 100 km. How many litres for a 350 km journey?",options:["28 litres","32 litres","40 litres","24 litres"],correct:0,explanation:"Per km: 8/100 = 0.08 L/km. For 350 km: 0.08 × 350 = 28 litres."},
+      {q:"The exchange rate is £1 = €1.15. How many euros is £250?",options:["€217.39","€287.50","€115","€365"],correct:1,explanation:"£250 × 1.15 = €287.50. (Unitary method: multiply by the rate.)"}
+    ]
+  }
+};
+
+const state = {};
+Object.keys(topics).forEach(key => {
+  state[key] = { active: [], completed: 0, firstTry: 0, attempts: 0, current: null, answered: false };
+});
+
+let currentTopic = "INEQ";
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildTabs() {
+  const tabsDiv = document.getElementById('tabs');
+  tabsDiv.innerHTML = '';
+  Object.keys(topics).forEach(key => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (key === currentTopic ? ' active' : '');
+    const completed = state[key].completed;
+    btn.innerHTML = `<span class="emoji">${topics[key].emoji}</span><span>${topics[key].name}</span><span class="badge">${completed}/20</span>`;
+    btn.onclick = () => switchTopic(key);
+    tabsDiv.appendChild(btn);
+  });
+}
+
+function switchTopic(key) {
+  currentTopic = key;
+  const s = state[key];
+  if (s.active.length === 0 && s.completed === 0) {
+    s.active = shuffle(topics[key].questions.map((q, i) => ({...q, id: i, seenBefore: false})));
+  }
+  buildTabs();
+  if (s.completed === topics[key].questions.length) {
+    showComplete();
+  } else {
+    document.getElementById('quiz-area').style.display = 'block';
+    document.getElementById('complete-area').style.display = 'none';
+    showNextQuestion();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+function showNextQuestion() {
+  const s = state[currentTopic];
+  if (s.active.length === 0) {
+    showComplete();
+    return;
+  }
+  s.answered = false;
+  s.current = s.active[0];
+  document.getElementById('topic-tag').textContent = `${topics[currentTopic].emoji} ${topics[currentTopic].name}`;
+  document.getElementById('question').textContent = s.current.q;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('next-btn').className = 'next-btn';
+
+  const optionsDiv = document.getElementById('options');
+  optionsDiv.innerHTML = '';
+  s.current.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.textContent = opt;
+    btn.onclick = () => selectAnswer(i, btn);
+    optionsDiv.appendChild(btn);
+  });
+
+  updateStats();
+}
+
+function selectAnswer(index, btn) {
+  const s = state[currentTopic];
+  if (s.answered) return;
+  s.answered = true;
+  s.attempts++;
+
+  const allBtns = document.querySelectorAll('.option');
+  allBtns.forEach(b => b.disabled = true);
+  const feedback = document.getElementById('feedback');
+
+  if (index === s.current.correct) {
+    btn.classList.add('correct');
+    feedback.className = 'feedback correct show';
+    feedback.innerHTML = `<strong>✓ Correct!</strong> ${s.current.explanation}`;
+    s.completed++;
+    if (!s.current.seenBefore) s.firstTry++;
+    s.active.shift();
+  } else {
+    btn.classList.add('wrong');
+    allBtns[s.current.correct].classList.add('correct');
+    feedback.className = 'feedback wrong show';
+    feedback.innerHTML = `<strong>✗ Not quite.</strong> Correct answer highlighted in green.<br><br><strong>Why:</strong> ${s.current.explanation}<br><br><em>This question will come back!</em>`;
+    s.current.seenBefore = true;
+    s.active.shift();
+    s.active.push(s.current);
+    state[currentTopic].active = shuffle(s.active);
+  }
+
+  document.getElementById('next-btn').className = 'next-btn show';
+  updateStats();
+  buildTabs();
+}
+
+function updateStats() {
+  const s = state[currentTopic];
+  const total = topics[currentTopic].questions.length;
+  const pct = (s.completed / total) * 100;
+  document.getElementById('progress-bar').style.width = pct + '%';
+  document.getElementById('progress-text').textContent = `${s.completed} / ${total}`;
+  document.getElementById('remaining').textContent = s.active.length;
+  document.getElementById('first-try').textContent = s.firstTry;
+  document.getElementById('attempts').textContent = s.attempts;
+}
+
+function showComplete() {
+  document.getElementById('quiz-area').style.display = 'none';
+  document.getElementById('complete-area').style.display = 'block';
+  const s = state[currentTopic];
+  const total = topics[currentTopic].questions.length;
+  const accuracy = Math.round((s.firstTry / total) * 100);
+  let msg = '';
+  if (accuracy === 100) msg = '🌟 Perfect! Every question right first try!';
+  else if (accuracy >= 80) msg = '🎉 Excellent — you\'re well prepared!';
+  else if (accuracy >= 60) msg = '👍 Good effort — review the ones you missed.';
+  else msg = '📚 Keep revising — try again to improve!';
+
+  document.getElementById('complete-stats').innerHTML = `
+    <p><strong>Topic:</strong> ${topics[currentTopic].emoji} ${topics[currentTopic].name}</p>
+    <p><strong>First-try accuracy:</strong> ${s.firstTry} / ${total} (${accuracy}%)</p>
+    <p><strong>Total attempts:</strong> ${s.attempts}</p>
+    <p style="margin-top:15px; font-size:16px;">${msg}</p>
+  `;
+}
+
+function restartCurrentTopic() {
+  const key = currentTopic;
+  state[key] = {
+    active: shuffle(topics[key].questions.map((q, i) => ({...q, id: i, seenBefore: false}))),
+    completed: 0, firstTry: 0, attempts: 0, current: null, answered: false
+  };
+  document.getElementById('quiz-area').style.display = 'block';
+  document.getElementById('complete-area').style.display = 'none';
+  buildTabs();
+  showNextQuestion();
+}
+
+document.getElementById('next-btn').onclick = showNextQuestion;
+
+switchTopic("INEQ");
+</script>
+</body>
+</html>
